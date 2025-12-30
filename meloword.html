@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Melody Glow Word Cross</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle, #15001f, #000);
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  color: #ff66ff;
+  text-shadow: 0 0 10px #ff66ff, 0 0 25px #ff66ff;
+}
+
+#info {
+  margin: 10px;
+  font-size: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 55px);
+  gap: 6px;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.cell {
+  width: 55px;
+  height: 55px;
+  font-size: 26px;
+  text-align: center;
+  text-transform: uppercase;
+  border-radius: 10px;
+  border: 2px solid #ff66ff;
+  background: #0b0012;
+  color: #ff66ff;
+  box-shadow: 0 0 10px #ff66ff;
+}
+
+.correct {
+  background: #00ff99;
+  color: black;
+  box-shadow: 0 0 15px #00ff99;
+}
+
+.wrong {
+  background: #ff0033;
+  color: white;
+}
+
+.clues {
+  max-width: 450px;
+  margin: auto;
+  text-align: left;
+  background: rgba(255,255,255,0.05);
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 0 15px #ff66ff;
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px 25px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  background: #ff66ff;
+  color: black;
+  box-shadow: 0 0 15px #ff66ff;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎶 MELODY WORD CROSS</h1>
+
+<div id="info">
+  ⏱️ Time: <span id="time">60</span> |
+  ⭐ Level: <span id="level">1</span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="clues" id="clues"></div>
+
+<button onclick="restartGame()">Restart</button>
+
+<script>
+const levels = [
+  {
+    time: 60,
+    words: [
+      { word: "MELODY", clue: "A sweet musical tune 🎶" },
+      { word: "SONG", clue: "Something you sing 🎤" },
+      { word: "NOTE", clue: "A single sound in music 🎼" }
+    ]
+  },
+  {
+    time: 55,
+    words: [
+      { word: "RHYTHM", clue: "The beat of music 🥁" },
+      { word: "VOICE", clue: "Used to sing 🎙️" },
+      { word: "SCALE", clue: "Do, Re, Mi sequence 🎵" }
+    ]
+  },
+  {
+    time: 50,
+    words: [
+      { word: "HARMONY", clue: "Different notes played together 🎶" },
+      { word: "CHORD", clue: "Multiple notes at once 🎹" },
+      { word: "TEMPO", clue: "Speed of a song ⏩" }
+    ]
+  }
+];
+
+let currentLevel = 0;
+let timeLeft;
+let timer;
+let totalCells = 0;
+let correctCells = 0;
+
+const grid = document.getElementById("grid");
+const cluesDiv = document.getElementById("clues");
+const timeEl = document.getElementById("time");
+const levelEl = document.getElementById("level");
+
+function loadLevel() {
+  grid.innerHTML = "";
+  cluesDiv.innerHTML = "<h3>🧩 Clues</h3>";
+  correctCells = 0;
+  totalCells = 0;
+
+  const level = levels[currentLevel];
+  timeLeft = level.time;
+  timeEl.textContent = timeLeft;
+  levelEl.textContent = currentLevel + 1;
+
+  clearInterval(timer);
+  timer = setInterval(() => {
+    timeLeft--;
+    timeEl.textContent = timeLeft;
+    if (timeLeft <= 0) gameOver();
+  }, 1000);
+
+  level.words.forEach((item, index) => {
+    const p = document.createElement("p");
+    p.textContent = `${index + 1}. ${item.clue} (${item.word.length} letters)`;
+    cluesDiv.appendChild(p);
+
+    [...item.word].forEach((letter, i) => {
+      totalCells++;
+      const input = document.createElement("input");
+      input.maxLength = 1;
+      input.className = "cell";
+      input.addEventListener("input", () => {
+        if (input.value.toUpperCase() === letter) {
+          if (!input.classList.contains("correct")) {
+            correctCells++;
+          }
+          input.className = "cell correct";
+          checkLevelComplete();
+        } else {
+          input.className = "cell wrong";
+        }
+      });
+      grid.appendChild(input);
+    });
+  });
+}
+
+function checkLevelComplete() {
+  if (correctCells === totalCells) {
+    clearInterval(timer);
+    setTimeout(() => {
+      alert("✨ LEVEL COMPLETE ✨");
+      currentLevel++;
+      if (currentLevel < levels.length) {
+        loadLevel();
+      } else {
+        alert("🎉 YOU COMPLETED ALL LEVELS 🎉");
+        restartGame();
+      }
+    }, 300);
+  }
+}
+
+function gameOver() {
+  clearInterval(timer);
+  alert("⏱️ Time's up! Try again 💜");
+  restartGame();
+}
+
+function restartGame() {
+  currentLevel = 0;
+  loadLevel();
+}
+
+loadLevel();
+</script>
+
+</body>
+</html>
